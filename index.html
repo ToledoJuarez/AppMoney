@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppMoney - Finanzas Personales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <nav class="bg-indigo-600 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">💰 AppMoney</h1>
+            <div class="space-x-4">
+                <button id="navDashboard" class="hover:underline">Dashboard</button>
+                <button id="navIngresar" class="hover:underline">Nuevo</button>
+                <button id="navLista" class="hover:underline">Registros</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4">
+        
+        <!-- <section id="viewDashboard" class="view space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+                    <p class="text-gray-500 text-sm">Total Ingresos</p>
+                    <h2 id="sumIngresos" class="text-2xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-red-500">
+                    <p class="text-gray-500 text-sm">Total Gastos</p>
+                    <h2 id="sumGastos" class="text-2xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+                    <p class="text-gray-500 text-sm">Total Ahorros</p>
+                    <h2 id="sumAhorros" class="text-2xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+                    <p class="text-gray-500 text-sm">Total Real</p>
+                    <h2 id="sumReal" class="text-2xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <canvas id="chartCategorias" height="100"></canvas>
+            </div>
+        </section> -->
+        <section id="viewDashboard" class="view space-y-6">
+            <div class="flex flex-wrap items-end gap-4 bg-white p-4 rounded-xl shadow-sm">
+                <div class="flex flex-col">
+                    <label class="text-xs text-gray-500 ml-1">Filtrar por Mes</label>
+                    <input type="month" id="dashFilterMes" class="p-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button id="btnUpdateDash" class="px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition shadow-md flex items-center gap-2">
+                    <span>🔄</span> Actualizar Datos
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-green-500">
+                    <p class="text-gray-500 text-xs uppercase font-bold">Ingresos</p>
+                    <h2 id="sumIngresos" class="text-xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-500">
+                    <p class="text-gray-500 text-xs uppercase font-bold">Gastos</p>
+                    <h2 id="sumGastos" class="text-xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500">
+                    <p class="text-gray-500 text-xs uppercase font-bold">Ahorros</p>
+                    <h2 id="sumAhorros" class="text-xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-indigo-500">
+                    <p class="text-gray-500 text-xs uppercase font-bold">Balance Real</p>
+                    <h2 id="sumReal" class="text-xl font-bold text-gray-800">Q0.00</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-5 rounded-xl shadow-md space-y-3">
+                    <h3 class="font-bold text-gray-700 border-b pb-2">Gastos por Método</h3>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">💳 Tarjeta:</span>
+                        <span id="statTarjeta" class="font-mono font-bold">Q0.00 (0)</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">📱 Transf:</span>
+                        <span id="statTransf" class="font-mono font-bold">Q0.00 (0)</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">💵 Efectivo:</span>
+                        <span id="statEfectivo" class="font-mono font-bold">Q0.00 (0)</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-md space-y-3">
+                    <h3 class="font-bold text-gray-700 border-b pb-2">Prioridad de Gasto</h3>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-green-700 font-semibold">🏠 Necesidad:</span>
+                        <span id="statNecesidad" class="font-mono font-bold text-green-700">Q0.00 (0)</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-orange-600 font-semibold">💎 Deseo:</span>
+                        <span id="statDeseo" class="font-mono font-bold text-orange-600">Q0.00 (0)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <canvas id="chartCategorias" height="150"></canvas>
+            </div>
+        </section>
+
+        <section id="viewIngresar" class="view hidden max-w-lg mx-auto bg-white p-8 rounded-2xl shadow-xl">
+            <h2 class="text-2xl font-bold mb-6 text-center text-indigo-700">Registrar Movimiento</h2>
+                <form id="moneyForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium">Flujo</label>
+                        <select id="flujo" class="w-full p-2 border rounded-lg bg-gray-50">
+                            <option value="Gasto">Gasto</option>
+                            <option value="Ingreso">Ingreso</option>
+                            <option value="Ahorro">Ahorro</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium">Fecha</label>
+                            <input type="date" id="fecha" class="w-full p-2 border rounded-lg" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Monto</label>
+                            <input type="number" step="0.01" id="monto" class="w-full p-2 border rounded-lg" placeholder="0.00" required>
+                        </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Concepto</label>
+                            <input type="text" id="concepto" class="w-full p-2 border rounded-lg" placeholder="Ej: Supermercado" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Categoría</label>
+                            <input type="text" id="categoria" list="catList" class="w-full p-2 border rounded-lg">
+                            <datalist id="catList"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium">Método de Pago</label>
+                            <input type="text" id="metodo_pago" list="metodoList" class="w-full p-2 border rounded-lg bg-gray-50" placeholder="Seleccione o escriba...">
+                            <datalist id="metodoList">
+                                <option value="Efectivo">
+                                <option value="Tarjeta">
+                                <option value="Transferencia">
+                            </datalist>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium">Tipo de Gasto</label>
+                            <select id="tipo_gasto" class="w-full p-2 border rounded-lg bg-gray-50">
+                                </select>
+                        </div>
+                        <div id="extraFields">
+                            </div>
+                        <div>
+                        <label class="block text-sm font-medium text-indigo-600 cursor-pointer">
+                            📷 Adjuntar Foto
+                            <input type="file" id="foto" accept="image/*" class="hidden">
+                        </label>
+                    <div id="preview" class="mt-2 flex justify-center"></div>
+                </div>
+                <button type="submit" id="btnGuardar" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition">
+                    Guardar Registro
+                </button>
+            </form>
+        </section>
+
+        <!-- <section id="viewLista" class="view hidden overflow-x-auto">
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <table class="min-w-full table-auto">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">Fecha</th>
+                            <th class="px-4 py-2 text-left">Concepto</th>
+                            <th class="px-4 py-2 text-left">Monto</th>
+                            <th class="px-4 py-2 text-left">Tipo</th>
+                            <th class="px-4 py-2 text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section> -->
+        <section id="viewLista" class="view hidden space-y-4">
+            <div class="bg-white p-4 rounded-xl shadow-md space-y-4">
+                <h3 class="font-bold text-indigo-700">Filtros de Búsqueda</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <input type="text" id="filterConcepto" placeholder="🔍 Buscar concepto..." 
+                        class="p-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
+                    
+                    <!-- <input type="month" id="filterMes" class="p-2 border rounded-lg text-sm"> -->
+                    <div class="flex flex-col">
+                        <label class="text-xs text-gray-500 ml-1">Mes de registro</label>
+                        <input type="month" id="filterMes" class="p-2 border rounded-lg text-sm">
+                    </div>
+
+                    <select id="filterCategoria" class="p-2 border rounded-lg text-sm">
+                        <option value="">Todas las categorías</option>
+                    </select>
+
+                    <select id="filterMetodo" class="p-2 border rounded-lg text-sm">
+                        <option value="">Todos los métodos de Pago</option>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                        <option value="Transferencia">Transferencia</option>
+                    </select>
+
+                    <select id="filterFlujo" class="p-2 border rounded-lg text-sm">
+                        <option value="">Gasto/Ingreso/Ahorro</option>
+                        <option value="Gasto">Gasto</option>
+                        <option value="Ingreso">Ingreso</option>
+                        <option value="Ahorro">Ahorro</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-2 justify-end pt-2">
+                <button id="btnLimpiar" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-300 transition">
+                    Limpiar Filtros
+                </button>
+                <button id="btnBuscar" class="px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition shadow-md">
+                    🔍 Buscar Ahora
+                </button>
+            </div>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full table-auto">
+                <thead class="bg-indigo-50 text-indigo-900">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase">Fecha</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase">Concepto</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase">Monto</th>
+                        <th class="px-4 py-3 text-left text-xs font-bold uppercase">Detalle</th>
+                        <th class="px-4 py-3 text-center text-xs font-bold uppercase">Evidencia</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="text-sm">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
